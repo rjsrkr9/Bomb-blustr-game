@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💣 Bomb Defuser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Scanlines overlay -->
+  <div class="scanlines"></div>
+
+  <!-- Background sparks -->
+  <canvas id="sparks"></canvas>
+
+  <div class="terminal-header">
+    <span class="blink">▶</span> BOMB DEFUSAL UNIT — CLASSIFIED
+  </div>
+
+  <div class="wrapper">
+    <div class="bomb-shell" id="bombShell">
+
+      <!-- Top panel: Countdown timer display -->
+      <div class="display-panel">
+        <div class="display-label">TIME REMAINING</div>
+        <div class="timer" id="timer">00:00</div>
+        <div class="display-label" style="margin-top:6px;">STATUS: <span id="statusLabel">STANDBY</span></div>
+      </div>
+
+      <!-- Wires decoration -->
+      <div class="wires">
+        <div class="wire wire-red"></div>
+        <div class="wire wire-yellow"></div>
+        <div class="wire wire-blue"></div>
+        <div class="wire wire-green"></div>
+      </div>
+
+      <!-- Circuit lines -->
+      <div class="circuit-row">
+        <div class="circuit-dot"></div>
+        <div class="circuit-line"></div>
+        <div class="circuit-dot"></div>
+        <div class="circuit-line"></div>
+        <div class="circuit-dot"></div>
+      </div>
+
+      <!-- Lights -->
+      <div class="lights-panel">
+        <div class="light-slot">
+          <div class="light" id="light1"></div>
+          <div class="light-label">SAFE</div>
+        </div>
+        <div class="light-slot">
+          <div class="light" id="light2"></div>
+          <div class="light-label">SAFE</div>
+        </div>
+        <div class="light-slot">
+          <div class="light" id="light3"></div>
+          <div class="light-label">SAFE</div>
+        </div>
+      </div>
+
+      <!-- Bolt accents -->
+      <div class="bolts">
+        <div class="bolt">✕</div>
+        <div class="bolt">✕</div>
+        <div class="bolt">✕</div>
+        <div class="bolt">✕</div>
+      </div>
+
+      <!-- Big red defuse button -->
+      <div class="button-area">
+        <div class="button-ring">
+          <button class="defuse-btn" id="defuseBtn">
+            <span class="btn-inner">
+              <span class="btn-label">DEFUSE</span>
+              <span class="btn-sub">PRESS TO ARM</span>
+            </span>
+          </button>
+        </div>
+        <button class="reset-btn" id="resetBtn">↺ RESET</button>
+      </div>
+
+      <!-- Status message -->
+      <div class="status-bar" id="statusBar">
+        <span id="status">AWAITING INPUT…</span>
+      </div>
+
+    </div><!-- /.bomb-shell -->
+  </div><!-- /.wrapper -->
+
+  <!-- Explosion overlay -->
+  <div class="explosion-overlay" id="explosionOverlay">
+    <div class="explosion-text">💥 BOOM!</div>
+    <div class="explosion-sub">DEFUSAL FAILED</div>
+  </div>
+
+  <!-- Win overlay -->
+  <div class="win-overlay" id="winOverlay">
+    <div class="win-text">✅ ALL CLEAR</div>
+    <div class="win-sub">BOMB DEFUSED SUCCESSFULLY</div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

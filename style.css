@@ -1,0 +1,645 @@
+/* ── Variables ── */
+:root {
+  --green:  #00ff88;
+  --red:    #ff2244;
+  --amber:  #ffaa00;
+  --dark:   #0a0c0f;
+  --panel:  #111820;
+  --metal:  #1c2430;
+  --border: #2a3a4a;
+  --text:   #8ab0cc;
+  --mono:   'Share Tech Mono', monospace;
+  --head:   'Orbitron', sans-serif;
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--dark);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: relative;
+  padding: 16px 0;
+}
+
+/* ── Scanlines ── */
+.scanlines {
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,0.18) 3px,
+    rgba(0,0,0,0.18) 4px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* ── Spark canvas ── */
+#sparks {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Terminal header ── */
+.terminal-header {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  opacity: 0.7;
+  z-index: 10;
+  position: relative;
+}
+
+.blink {
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ── Wrapper ── */
+.wrapper {
+  z-index: 10;
+  position: relative;
+}
+
+/* ── Bomb Shell ── */
+.bomb-shell {
+  background: linear-gradient(160deg, #1a2535 0%, #0d1520 60%, #0a0e14 100%);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 32px 24px;
+  width: 340px;
+  box-shadow:
+    0 0 0 1px #0d1a25,
+    0 0 30px rgba(0,255,136,0.04),
+    0 20px 60px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  position: relative;
+  transition: box-shadow 0.3s;
+}
+
+.bomb-shell::before {
+  content: '';
+  position: absolute;
+  top: 12px; left: 12px; right: 12px; bottom: 12px;
+  border: 1px solid rgba(42,58,74,0.4);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* ── Display Panel ── */
+.display-panel {
+  background: #050c10;
+  border: 1px solid #1a2e3a;
+  border-radius: 8px;
+  padding: 12px 16px;
+  text-align: center;
+  margin-bottom: 18px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.6), 0 0 12px rgba(0,255,136,0.05);
+}
+
+.display-label {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #3a6070;
+  text-transform: uppercase;
+}
+
+.timer {
+  font-family: var(--head);
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--green);
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(0,255,136,0.6), 0 0 40px rgba(0,255,136,0.3);
+  line-height: 1.1;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.timer.danger {
+  color: var(--red);
+  text-shadow: 0 0 20px rgba(255,34,68,0.8), 0 0 40px rgba(255,34,68,0.4);
+}
+
+#statusLabel {
+  color: var(--green);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* ── Wires ── */
+.wires {
+  display: flex;
+  gap: 0;
+  height: 14px;
+  margin-bottom: 14px;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+.wire {
+  flex: 1;
+  position: relative;
+}
+.wire::after {
+  content: '';
+  position: absolute;
+  top: 4px; left: 0; right: 0;
+  height: 6px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 2px;
+}
+
+.wire-red    { background: linear-gradient(to bottom, #c0001a, #8a0010); }
+.wire-yellow { background: linear-gradient(to bottom, #d4a000, #9a7000); }
+.wire-blue   { background: linear-gradient(to bottom, #0045c0, #00278a); }
+.wire-green  { background: linear-gradient(to bottom, #006a30, #004020); }
+
+/* ── Circuit row ── */
+.circuit-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 18px;
+  padding: 0 8px;
+}
+
+.circuit-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 1px solid #3a5060;
+  flex-shrink: 0;
+}
+
+.circuit-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, #1a3040, #2a4555, #1a3040);
+}
+
+/* ── Lights Panel ── */
+.lights-panel {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-bottom: 20px;
+}
+
+.light-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.light {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #00cc66;
+  box-shadow:
+    0 0 0 4px rgba(0,204,102,0.15),
+    0 0 14px rgba(0,255,100,0.5),
+    0 0 30px rgba(0,255,100,0.25),
+    inset 0 -4px 8px rgba(0,0,0,0.3),
+    inset 0 2px 4px rgba(255,255,255,0.3);
+  transition: all 0.35s ease;
+  position: relative;
+}
+
+/* Glint */
+.light::after {
+  content: '';
+  position: absolute;
+  top: 6px; left: 8px;
+  width: 12px; height: 7px;
+  background: rgba(255,255,255,0.35);
+  border-radius: 50%;
+  transform: rotate(-30deg);
+}
+
+.light.red {
+  background: #cc0022;
+  box-shadow:
+    0 0 0 4px rgba(204,0,34,0.15),
+    0 0 14px rgba(255,30,60,0.7),
+    0 0 30px rgba(255,30,60,0.4),
+    inset 0 -4px 8px rgba(0,0,0,0.3),
+    inset 0 2px 4px rgba(255,255,255,0.2);
+  animation: pulse-red 0.8s ease-in-out infinite;
+}
+
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(204,0,34,0.15), 0 0 14px rgba(255,30,60,0.7), 0 0 30px rgba(255,30,60,0.4), inset 0 -4px 8px rgba(0,0,0,0.3); }
+  50%       { box-shadow: 0 0 0 8px rgba(204,0,34,0.08), 0 0 24px rgba(255,30,60,1.0), 0 0 50px rgba(255,30,60,0.6), inset 0 -4px 8px rgba(0,0,0,0.3); }
+}
+
+.light.off {
+  background: #141e28;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+  animation: none;
+}
+.light.off::after { opacity: 0; }
+
+.light-label {
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: #3a6070;
+  text-transform: uppercase;
+}
+
+/* ── Bolts ── */
+.bolts {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+}
+.bolt {
+  position: absolute;
+  font-size: 10px;
+  color: #2a3a4a;
+  line-height: 1;
+}
+.bolt:nth-child(1) { top: 10px;  left: 10px; }
+.bolt:nth-child(2) { top: 10px;  right: 10px; }
+.bolt:nth-child(3) { bottom: 10px; left: 10px; }
+.bolt:nth-child(4) { bottom: 10px; right: 10px; }
+
+/* ── Button Area ── */
+.button-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.button-ring {
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #1a0005, #3d0010, #1a0005);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 0 3px #0a0005,
+    0 0 0 6px #2a0010,
+    0 6px 20px rgba(0,0,0,0.7),
+    0 0 30px rgba(200,0,30,0.15);
+  position: relative;
+}
+
+.button-ring::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(180,0,20,0.3);
+}
+
+.defuse-btn {
+  width: 104px; height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #e00030, #8a0018 55%, #5a000f);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 0 2px #3a000a,
+    0 4px 12px rgba(0,0,0,0.6),
+    0 0 20px rgba(200,0,30,0.3),
+    inset 0 3px 6px rgba(255,255,255,0.15),
+    inset 0 -4px 8px rgba(0,0,0,0.4);
+  transition: all 0.12s ease;
+  position: relative;
+}
+
+.defuse-btn:active {
+  transform: scale(0.95);
+  box-shadow:
+    0 0 0 2px #3a000a,
+    0 1px 4px rgba(0,0,0,0.6),
+    0 0 12px rgba(200,0,30,0.2),
+    inset 0 4px 8px rgba(0,0,0,0.5);
+}
+
+.defuse-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.btn-label {
+  font-family: var(--head);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+
+.btn-sub {
+  font-size: 6px;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+}
+
+/* Shimmer on button */
+.defuse-btn::after {
+  content: '';
+  position: absolute;
+  top: 12%; left: 18%;
+  width: 40%; height: 24%;
+  background: rgba(255,255,255,0.12);
+  border-radius: 50%;
+  transform: rotate(-20deg);
+  pointer-events: none;
+}
+
+/* ── Reset Button ── */
+.reset-btn {
+  background: transparent;
+  border: 1px solid #2a3a4a;
+  color: #4a7080;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  padding: 6px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.reset-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(0,255,136,0.05);
+}
+
+/* ── Status bar ── */
+.status-bar {
+  background: #050c10;
+  border: 1px solid #1a2e3a;
+  border-radius: 6px;
+  padding: 8px 14px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--text);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#status { transition: color 0.3s; }
+
+/* ── Explosion Overlay ── */
+.explosion-overlay, .win-overlay {
+  position: fixed; inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.explosion-overlay {
+  background: radial-gradient(circle, rgba(255,80,0,0.15) 0%, rgba(0,0,0,0.9) 70%);
+}
+
+.explosion-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+  animation: blast-flash 0.15s steps(1) 3;
+}
+
+@keyframes blast-flash {
+  0%   { background: radial-gradient(circle, rgba(255,200,0,0.5) 0%, rgba(255,60,0,0.3) 50%, rgba(0,0,0,0) 100%); }
+  50%  { background: radial-gradient(circle, rgba(255,80,0,0.15) 0%, rgba(0,0,0,0.9) 70%); }
+  100% { background: radial-gradient(circle, rgba(255,200,0,0.5) 0%, rgba(255,60,0,0.3) 50%, rgba(0,0,0,0) 100%); }
+}
+
+.explosion-text {
+  font-family: var(--head);
+  font-size: 72px;
+  font-weight: 900;
+  color: #ff4400;
+  text-shadow: 0 0 40px #ff2200, 0 0 80px #ff4400;
+  animation: shake 0.1s ease infinite;
+  letter-spacing: 4px;
+}
+
+.explosion-sub {
+  font-size: 14px;
+  letter-spacing: 6px;
+  color: #ff6622;
+  margin-top: 8px;
+  font-family: var(--mono);
+}
+
+@keyframes shake {
+  0%   { transform: translate(-2px, -1px) rotate(-0.5deg); }
+  25%  { transform: translate(2px,  1px) rotate(0.5deg); }
+  50%  { transform: translate(-1px, 2px) rotate(-0.3deg); }
+  75%  { transform: translate(1px, -2px) rotate(0.3deg); }
+  100% { transform: translate(-2px, -1px) rotate(-0.5deg); }
+}
+
+/* ── Win Overlay ── */
+.win-overlay {
+  background: radial-gradient(circle, rgba(0,255,136,0.08) 0%, rgba(0,0,0,0.85) 70%);
+}
+.win-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+.win-text {
+  font-family: var(--head);
+  font-size: 52px;
+  font-weight: 900;
+  color: var(--green);
+  text-shadow: 0 0 30px var(--green);
+  letter-spacing: 4px;
+}
+.win-sub {
+  font-size: 12px;
+  letter-spacing: 5px;
+  color: #60c090;
+  margin-top: 10px;
+  font-family: var(--mono);
+}
+
+/* ── Bomb shake on processing ── */
+.bomb-shell.processing {
+  animation: rumble 0.18s ease infinite;
+}
+@keyframes rumble {
+  0%   { transform: translate(0,0); }
+  25%  { transform: translate(-1px, 1px); }
+  50%  { transform: translate(1px, -1px); }
+  75%  { transform: translate(-1px, -1px); }
+  100% { transform: translate(1px, 1px); }
+}
+
+/* ── Responsive / Mobile ── */
+@media (max-width: 400px) {
+  .terminal-header {
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+    text-align: center;
+  }
+
+  .bomb-shell {
+    width: calc(100vw - 28px);
+    padding: 20px 18px 18px;
+    border-radius: 14px;
+  }
+
+  .timer {
+    font-size: 34px;
+    letter-spacing: 3px;
+  }
+
+  .lights-panel {
+    gap: 18px;
+    margin-bottom: 16px;
+  }
+
+  .light {
+    width: 38px;
+    height: 38px;
+  }
+
+  .button-ring {
+    width: 120px;
+    height: 120px;
+  }
+
+  .defuse-btn {
+    width: 96px;
+    height: 96px;
+  }
+
+  .btn-label {
+    font-size: 11px;
+  }
+
+  .explosion-text {
+    font-size: 52px;
+  }
+
+  .explosion-sub {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  .win-text {
+    font-size: 38px;
+  }
+
+  .win-sub {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  .status-bar {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+}
+
+/* Tall phones — avoid clipping on small height */
+@media (max-height: 680px) {
+  .bomb-shell {
+    padding: 14px 20px 14px;
+  }
+
+  .display-panel {
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .timer {
+    font-size: 30px;
+  }
+
+  .wires {
+    height: 10px;
+    margin-bottom: 10px;
+  }
+
+  .circuit-row {
+    margin-bottom: 12px;
+  }
+
+  .lights-panel {
+    margin-bottom: 12px;
+  }
+
+  .button-area {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .button-ring {
+    width: 108px;
+    height: 108px;
+  }
+
+  .defuse-btn {
+    width: 86px;
+    height: 86px;
+  }
+}
+
+/* Touch devices — bigger tap targets, remove hover effects */
+@media (hover: none) and (pointer: coarse) {
+  .defuse-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reset-btn {
+    padding: 10px 24px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reset-btn:hover {
+    border-color: #2a3a4a;
+    color: #4a7080;
+    background: transparent;
+  }
+}
